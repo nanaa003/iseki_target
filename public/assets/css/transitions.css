@@ -1,0 +1,375 @@
+/* =====================================================
+   ISEKI TARGET — POWERPOINT-STYLE PAGE TRANSITIONS
+   Snapshot technique: old page animates OUT,
+   new page animates IN simultaneously (no overlay)
+   ===================================================== */
+
+/* ─── PREVENT HORIZONTAL OVERFLOW DURING PUSH ─ */
+.app-main   { overflow-x: hidden; }
+.app-wrapper { overflow-x: hidden; }
+
+/* ─── PROGRESS BAR ──────────────────────────── */
+#swup-progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    width: 0%;
+    opacity: 0;
+    z-index: 99999;
+    border-radius: 0 2px 2px 0;
+    background: linear-gradient(90deg, #fcb6c9 0%, #ee5e91 50%, #c0392b 100%);
+    box-shadow: 0 0 10px rgba(238, 94, 145, 0.7),
+                0 0 3px  rgba(238, 94, 145, 0.5);
+    pointer-events: none;
+}
+
+/* ─── SUPPRESS HOVER EFFECTS DURING TRANSITION ─ */
+body.is-transitioning * { pointer-events: none !important; }
+body.is-transitioning .card:hover { transform: none !important; }
+body.is-transitioning .btn:hover  { transform: none !important; }
+
+/* ─── SNAPSHOT (fixed clone of old page) ──────── */
+#swup-snapshot {
+    background: #f8f9fa;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* =====================================================
+   TRANSITION 1 — FADE
+   Default fallback, smooth opacity cross-dissolve
+   ===================================================== */
+@keyframes trFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes trFadeIn  { from { opacity: 0; } to { opacity: 1; } }
+
+.snap-exit-fade { animation: trFadeOut 380ms ease forwards; }
+.cnt-enter-fade { animation: trFadeIn  380ms ease forwards; }
+
+/* =====================================================
+   TRANSITION 2 — PUSH LEFT
+   Route: Dashboard → Produksi
+   Old page slides left, new page comes from right
+   ===================================================== */
+@keyframes trPushExitL {
+    from { transform: translateX(0);     opacity: 1; }
+    to   { transform: translateX(-100%); opacity: 0.5; }
+}
+@keyframes trPushEnterL {
+    from { transform: translateX(100%);  opacity: 0.5; }
+    to   { transform: translateX(0);     opacity: 1; }
+}
+.snap-exit-push-left {
+    animation: trPushExitL 520ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+.cnt-enter-push-left {
+    animation: trPushEnterL 520ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+/* =====================================================
+   TRANSITION 3 — PUSH RIGHT
+   Route: Produksi → Dashboard
+   Old page slides right, new page comes from left
+   ===================================================== */
+@keyframes trPushExitR {
+    from { transform: translateX(0);    opacity: 1; }
+    to   { transform: translateX(100%); opacity: 0.5; }
+}
+@keyframes trPushEnterR {
+    from { transform: translateX(-100%); opacity: 0.5; }
+    to   { transform: translateX(0);     opacity: 1; }
+}
+.snap-exit-push-right {
+    animation: trPushExitR 520ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+.cnt-enter-push-right {
+    animation: trPushEnterR 520ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+/* =====================================================
+   TRANSITION 4 — CUBE LEFT (3D)
+   Route: Produksi Index → Produksi Show (Tim)
+   Old page rotates away left like a 3D cube face
+   ===================================================== */
+@keyframes trCubeExitL {
+    from { transform: perspective(1400px) rotateY(0deg);  opacity: 1; }
+    40%  {                                                 opacity: 1; }
+    to   { transform: perspective(1400px) rotateY(-85deg) translateZ(-120px); opacity: 0; }
+}
+@keyframes trCubeEnterL {
+    from { transform: perspective(1400px) rotateY(85deg) translateZ(-120px);  opacity: 0; }
+    60%  {                                                                      opacity: 1; }
+    to   { transform: perspective(1400px) rotateY(0deg);  opacity: 1; }
+}
+.snap-exit-cube-left {
+    animation: trCubeExitL 650ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.cnt-enter-cube-left {
+    animation: trCubeEnterL 650ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* =====================================================
+   TRANSITION 5 — CUBE RIGHT (3D)
+   Route: Produksi Show (Tim) → Produksi Index
+   Old page rotates away right — opposite of cube left
+   ===================================================== */
+@keyframes trCubeExitR {
+    from { transform: perspective(1400px) rotateY(0deg);  opacity: 1; }
+    40%  {                                                 opacity: 1; }
+    to   { transform: perspective(1400px) rotateY(85deg) translateZ(-120px);  opacity: 0; }
+}
+@keyframes trCubeEnterR {
+    from { transform: perspective(1400px) rotateY(-85deg) translateZ(-120px); opacity: 0; }
+    60%  {                                                                      opacity: 1; }
+    to   { transform: perspective(1400px) rotateY(0deg);  opacity: 1; }
+}
+.snap-exit-cube-right {
+    animation: trCubeExitR 650ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.cnt-enter-cube-right {
+    animation: trCubeEnterR 650ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* =====================================================
+   TRANSITION 6 — FLIP (horizontal axis)
+   Route: Produksi Show → Dashboard (jump back)
+   Old flips up, new comes from below — dramatic
+   ===================================================== */
+@keyframes trFlipExit {
+    from { transform: perspective(1200px) rotateX(0deg);   opacity: 1; }
+    40%  {                                                   opacity: 1; }
+    to   { transform: perspective(1200px) rotateX(-90deg);  opacity: 0; }
+}
+@keyframes trFlipEnter {
+    from { transform: perspective(1200px) rotateX(90deg);   opacity: 0; }
+    60%  {                                                    opacity: 1; }
+    to   { transform: perspective(1200px) rotateX(0deg);    opacity: 1; }
+}
+.snap-exit-flip {
+    animation: trFlipExit 560ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.cnt-enter-flip {
+    animation: trFlipEnter 560ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* =====================================================
+   TRANSITION 7 — WIPE UP
+   Route: Produksi Index → Dashboard (go back)
+   Old wiped upward, new rises from below
+   ===================================================== */
+@keyframes trWipeExit {
+    from { transform: translateY(0);     opacity: 1; }
+    to   { transform: translateY(-100%); opacity: 0.6; }
+}
+@keyframes trWipeEnter {
+    from { transform: translateY(60px);  opacity: 0; }
+    to   { transform: translateY(0);     opacity: 1; }
+}
+.snap-exit-wipe-up {
+    animation: trWipeExit 520ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+.cnt-enter-wipe-up {
+    animation: trWipeEnter 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s both;
+}
+
+/* =====================================================
+   TRANSITION 8 — REVEAL (slide out, reveal underneath)
+   Old page slides right revealing new page behind it
+   ===================================================== */
+@keyframes trRevealExit {
+    from { transform: translateX(0);    }
+    to   { transform: translateX(105%); }
+}
+@keyframes trRevealEnter {
+    from { transform: scale(0.96); opacity: 0; filter: blur(2px); }
+    to   { transform: scale(1);    opacity: 1; filter: blur(0);   }
+}
+.snap-exit-reveal {
+    animation: trRevealExit 520ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+.cnt-enter-reveal {
+    animation: trRevealEnter 380ms ease 0.1s both;
+}
+
+/* =====================================================
+   ENTRANCE ANIMATIONS (initial page load only)
+   Applied via @section('entrance', ...) in blade
+   ===================================================== */
+
+/* Dashboard — grand bounce with depth */
+.entrance-bounce {
+    animation: grandBounceIn 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+}
+@keyframes grandBounceIn {
+    0%   { opacity: 0; transform: translateY(70px) scale(0.92); }
+    55%  { opacity: 1; transform: translateY(-12px) scale(1.03); }
+    75%  { transform: translateY(5px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Produksi Index — slide from right with 3D */
+.entrance-slide {
+    animation: depthSlideIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+}
+@keyframes depthSlideIn {
+    0%   { opacity: 0; transform: translateX(80px) perspective(800px) rotateY(-8deg); }
+    100% { opacity: 1; transform: translateX(0)    perspective(800px) rotateY(0deg);  }
+}
+
+/* Produksi Show (Tim) — zoom in with perspective tilt */
+.entrance-zoom {
+    animation: depthZoomIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s both;
+}
+@keyframes depthZoomIn {
+    0%   { opacity: 0; transform: scale(0.82) perspective(800px) rotateX(10deg); }
+    60%  { opacity: 1; transform: scale(1.03) perspective(800px) rotateX(-2deg); }
+    100% { opacity: 1; transform: scale(1)    perspective(800px) rotateX(0deg);  }
+}
+
+/* Generic fade entrance */
+.entrance-fade {
+    animation: simpleFadeIn 0.45s ease both;
+}
+@keyframes simpleFadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* =====================================================
+   TRANSITION 9 — CURTAIN (slide up & reveal)
+   Old page scrolls up like a curtain, new page rises
+   ===================================================== */
+@keyframes trCurtainExit {
+    from { transform: translateY(0); opacity: 1; }
+    to   { transform: translateY(-100%); opacity: 0.3; }
+}
+@keyframes trCurtainEnter {
+    from { transform: translateY(40px); opacity: 0; }
+    60%  { opacity: 0.6; }
+    to   { transform: translateY(0); opacity: 1; }
+}
+.snap-exit-curtain {
+    animation: trCurtainExit 580ms cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+.cnt-enter-curtain {
+    animation: trCurtainEnter 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s both;
+}
+
+/* =====================================================
+   TRANSITION 10 — CURTAIN REVERSE (slide down & reveal)
+   Old page scrolls down, new page drops in from above
+   ===================================================== */
+@keyframes trCurtainRevExit {
+    from { transform: translateY(0); opacity: 1; }
+    to   { transform: translateY(100%); opacity: 0.3; }
+}
+@keyframes trCurtainRevEnter {
+    from { transform: translateY(-40px); opacity: 0; }
+    60%  { opacity: 0.6; }
+    to   { transform: translateY(0); opacity: 1; }
+}
+.snap-exit-curtain-reverse {
+    animation: trCurtainRevExit 580ms cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+.cnt-enter-curtain-reverse {
+    animation: trCurtainRevEnter 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s both;
+}
+
+/* =====================================================
+   TRANSITION 11 — GLITCH (disintegration + chromatic)
+   Old page glitches out with offset RGB, new fades in
+   ===================================================== */
+@keyframes trGlitchExit {
+    0%   { transform: translateX(0); opacity: 1; filter: blur(0); }
+    30%  { transform: translateX(-3px); opacity: 0.9; filter: blur(1px); }
+    60%  { transform: translateX(5px) skewX(-2deg); opacity: 0.5; filter: blur(3px); }
+    100% { transform: translateX(20px) skewX(5deg); opacity: 0; filter: blur(6px); }
+}
+@keyframes trGlitchEnter {
+    from { opacity: 0; transform: scale(1.02); filter: blur(4px); }
+    60%  { opacity: 0.7; filter: blur(1px); }
+    to   { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+.snap-exit-glitch {
+    animation: trGlitchExit 500ms cubic-bezier(0.55, 0, 0.55, 1) forwards;
+}
+.cnt-enter-glitch {
+    animation: trGlitchEnter 420ms ease 0.1s both;
+}
+
+/* =====================================================
+   TRANSITION 12 — SHRED (vertical shred + zoom)
+   Old page shreds horizontally, new page zooms in
+   ===================================================== */
+@keyframes trShredExit {
+    0%   { transform: scaleX(1) scaleY(1); opacity: 1; }
+    40%  { transform: scaleX(0.02) scaleY(1); opacity: 0.6; }
+    100% { transform: scaleX(0.01) scaleY(0.8); opacity: 0; }
+}
+@keyframes trShredEnter {
+    from { transform: scale(0.7); opacity: 0; }
+    60%  { transform: scale(1.05); opacity: 0.8; }
+    to   { transform: scale(1); opacity: 1; }
+}
+.snap-exit-shred {
+    animation: trShredExit 480ms cubic-bezier(0.6, 0, 0.4, 1) forwards;
+    transform-origin: center center;
+}
+.cnt-enter-shred {
+    animation: trShredEnter 450ms cubic-bezier(0.34, 1.56, 0.64, 1) 0.08s both;
+}
+
+/* =====================================================
+   TRANSITION 13 — PERSPECTIVE (3D depth zoom)
+   Old page shrinks & fades into distance, new page
+   zooms in from foreground with 3D tilt
+   ===================================================== */
+@keyframes trPerspExit {
+    from { transform: perspective(1000px) scale(1) translateZ(0); opacity: 1; }
+    to   { transform: perspective(1000px) scale(0.85) translateZ(-100px); opacity: 0; }
+}
+@keyframes trPerspEnter {
+    from { transform: perspective(1000px) scale(0.6) translateZ(-200px) rotateX(15deg); opacity: 0; }
+    50%  { opacity: 0.6; }
+    to   { transform: perspective(1000px) scale(1) translateZ(0) rotateX(0); opacity: 1; }
+}
+.snap-exit-perspective {
+    animation: trPerspExit 550ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+.cnt-enter-perspective {
+    animation: trPerspEnter 550ms cubic-bezier(0.34, 1.56, 0.64, 1) 0.08s both;
+}
+
+/* =====================================================
+   TRANSITION 14 — ZOOM-ROTATE (spiral zoom)
+   Old page zooms out while spinning, new page zooms in
+   spinning opposite direction
+   ===================================================== */
+@keyframes trZoomRotExit {
+    from { transform: scale(1) rotate(0deg); opacity: 1; }
+    to   { transform: scale(0.3) rotate(-180deg); opacity: 0; }
+}
+@keyframes trZoomRotEnter {
+    from { transform: scale(0.3) rotate(180deg); opacity: 0; }
+    60%  { opacity: 0.7; }
+    to   { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.snap-exit-zoom-rotate {
+    animation: trZoomRotExit 620ms cubic-bezier(0.55, 0, 0.55, 1) forwards;
+}
+.cnt-enter-zoom-rotate {
+    animation: trZoomRotEnter 620ms cubic-bezier(0.4, 0, 0.2, 1) 0.05s both;
+}
+
+/* =====================================================
+   CUSTOM-THEME OVERRIDES  (loaded after this file
+   but kept here for clarity during transition states)
+   ===================================================== */
+
+/* While transitioning, freeze card hover animations */
+body.is-transitioning .card,
+body.is-transitioning .small-box {
+    transition: none !important;
+    transform: none !important;
+}
